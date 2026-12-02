@@ -1,0 +1,13 @@
+{
+  "name": "chinaciv-experiment-001",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "extract": "node scripts/extract_hainan_data.mjs",
+    "verify": "node --test tests/verify_counterfactuals.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

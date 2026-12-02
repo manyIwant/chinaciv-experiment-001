@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>原型 B · 活世界文明 — CHINACIV EXPERIMENT 001</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three.module.min.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-sea: #0a2234;
+      --glass: rgba(9, 20, 30, 0.72);
+      --glass-strong: rgba(9, 20, 30, 0.88);
+      --border: rgba(164, 214, 232, 0.22);
+      --ink: #eef7fa;
+      --muted: #9ec0cf;
+      --gold: #f5b95b;
+      --emerald: #48d597;
+      --cyan: #57c8f5;
+      --coral: #f07b67;
+      --violet: #b694ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-sea);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    }
+    #stage {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+    }
+    #stage canvas {
+      display: block; width: 100%; height: 100%;
+    }
+    #labels-layer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 4;
+    }
+    .city-tag {
+      position: absolute; transform: translate(-50%, -100%);
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(7, 17, 26, 0.68);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+      color: #f3fbff; text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+      white-space: nowrap; transition: opacity 0.2s;
+    }
+    .city-tag .sub { color: #9bc6d8; font-weight: 400; margin-left: 4px; font-size: 10px; }
+
+    /* Zen observation hides all chrome except exit button */
+    body.zen .hud-chrome { opacity: 0; pointer-events: none; transform: translateY(6px); }
+    body.zen #labels-layer { opacity: 0; }
+    body.zen #zen-exit { opacity: 1; pointer-events: auto; }
+
+    .hud-chrome {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    /* Top-left floating island pulse */
+    #top-pulse {
+      position: fixed; top: 14px; left: 14px; z-index: 12;
+      display: flex; align-items: center; gap: 12px;
+      padding: 9px 14px; border-radius: 14px;
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+    .nav-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--muted); text-decoration: none; font-size: 12px;
+      padding: 4px 8px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-back:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .brand-block { display: flex; flex-direction: column; gap: 1px; padding-right: 10px; border-right: 1px solid rgba(255,255,255,0.12); }
+    .brand-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #fff; }
+    .brand-sub { font-size: 10px; color: var(--emerald); letter-spacing: 0.06em; }
+    .pulse-metrics { display: flex; align-items: center; gap: 14px; }
+    .metric { display: flex; flex-direction: column; gap: 1px; }
+    .metric .k { font-size: 10px; color: var(--muted); }
+    .metric .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .metric .v.gold { color: var(--gold); }
+    .metric .v.emerald { color: var(--emerald); }
+    .metric .v.cyan { color: var(--cyan); }
+
+    /* Left vertical spatial brush palette */
+    #brush-rail {
+      position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 12;
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px; border-radius: 16px;
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+    }
+    .brush-btn {
+      position: relative;
+      display: flex; align-items: center; gap: 8px;
+      width: 128px; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid transparent; background: rgba(255,255,255,0.03);
+      color: var(--ink); font-size: 12px; font-weight: 600;
+      cursor: pointer; text-align: left;
+      transition: all 0.16s ease;
+    }
+    .brush-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.18); }
+    .brush-btn.active {
+      background: rgba(87, 200, 245, 0.18);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(87,200,245,0.28) inset;
+    }
+    .brush-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .brush-cost { margin-left: auto; font-size: 10px; color: var(--muted); font-weight: 500; }
+    .rail-sep { height: 1px; background: rgba(255,255,255,0.1); margin: 2px 4px; }
+    .rail-hint {
+      font-size: 10px; color: var(--muted); line-height: 1.45;
+      padding: 4px 6px 2px; max-width: 128px;
+    }
+
+    /* Top-right quiet spatial narrative feed + quick presets */
+    #top-right {
+      position: fixed; top: 14px; right: 14px; z-index: 12;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+      max-width: 320px;
+    }
+    .cam-pills {
+      display: flex; gap: 5px; padding: 5px; border-radius: 12px;
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+    }
+    .pill-btn {
+      padding: 5px 9px; border-radius: 8px; border: none;
+      background: transparent; color: var(--muted); font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .pill-btn:hover { color: #fff; background: rgba(255,255,255,0.09); }
+    .pill-btn.active { color: #091722; background: var(--gold); }
+
+    #live-feed {
+      width: 100%; padding: 9px 12px; border-radius: 12px;
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      font-size: 11px; line-height: 1.5; color: #d6ebf3;
+    }
+    #live-feed .feed-k { font-size: 10px; color: var(--gold); font-weight: 700; letter-spacing: 0.06em; margin-bottom: 3px; }
+
+    /* Bottom-center/right lens + time dock */
+    #bottom-dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 12;
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 12px; border-radius: 16px;
+      background: var(--glass-strong); backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+    }
+    .dock-group { display: flex; align-items: center; gap: 4px; }
+    .dock-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.14); }
+    .dock-btn {
+      padding: 6px 10px; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .dock-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .dock-btn.active {
+      color: #fff; background: rgba(72, 213, 151, 0.2);
+      border-color: var(--emerald);
+    }
+    .dock-btn.speed.active {
+      color: #091722; background: var(--cyan); border-color: var(--cyan);
+    }
+
+    /* Floating hover micro-tooltip */
+    #tile-tip {
+      position: fixed; z-index: 20; pointer-events: none;
+      width: 248px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(7, 17, 26, 0.9); backdrop-filter: blur(12px);
+      border: 1px solid rgba(164,214,232,0.28);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      font-size: 11px; line-height: 1.45;
+      opacity: 0; transition: opacity 0.12s;
+    }
+    #tile-tip.show { opacity: 1; }
+    .tip-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+    .tip-region { font-weight: 700; color: #fff; font-size: 12px; }
+    .tip-elev { color: var(--muted); font-size: 10px; }
+    .tip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 6px 0; }
+    .tip-kv { display: flex; justify-content: space-between; color: var(--muted); }
+    .tip-kv b { color: #fff; font-variant-numeric: tabular-nums; }
+    .tip-diag {
+      margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1);
+      color: #b7e4f4; font-size: 10.5px;
+    }
+
+    /* Zen exit floating pill */
+    #zen-exit {
+      position: fixed; bottom: 18px; right: 18px; z-index: 25;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(9,20,30,0.78); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.25); color: #fff;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    #zen-exit:hover { background: rgba(255,255,255,0.16); }
+
+    /* Compact strategy quick-seed toast */
+    .preset-mini {
+      display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .mini-chip {
+      padding: 4px 8px; border-radius: 8px;
+      background: rgba(9,20,30,0.72); border: 1px solid rgba(255,255,255,0.14);
+      color: #cfe4ed; font-size: 10.5px; cursor: pointer; transition: all 0.15s;
+    }
+    .mini-chip:hover { border-color: var(--gold); color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Top-left island spatial pulse -->
+  <header id="top-pulse" class="hud-chrome">
+    <a class="nav-back" href="../index.html">← 实验大厅</a>
+    <div class="brand-block">
+      <div class="brand-title">原型 B · 活世界文明</div>
+      <div class="brand-sub">THREE.JS 3D 自发都市演化</div>
+    </div>
+    <div class="pulse-metrics">
+      <div class="metric"><span class="k">纪年</span><span class="v gold" id="m-year">2026 Q1</span></div>
+      <div class="metric"><span class="k">全岛人口</span><span class="v" id="m-pop">1008万</span></div>
+      <div class="metric"><span class="k">海口集聚</span><span class="v cyan" id="m-haikou">34.0%</span></div>
+      <div class="metric"><span class="k">多中心度</span><span class="v" id="m-poly">64</span></div>
+      <div class="metric"><span class="k">雨林冠层</span><span class="v emerald" id="m-forest">64.2%</span></div>
+      <div class="metric"><span class="k">规划基金</span><span class="v gold" id="m-budget">240</span></div>
+    </div>
+  </header>
+
+  <!-- Left spatial brush rail (zero individual building buttons!) -->
+  <aside id="brush-rail" class="hud-chrome" aria-label="空间规划画笔">
+    <button class="brush-btn active" data-brush="rail">
+      <span class="brush-dot" style="color:#f5b95b;background:#f5b95b"></span>
+      <span>轨道走廊</span>
+      <span class="brush-cost">4.5</span>
+    </button>
+    <button class="brush-btn" data-brush="res">
+      <span class="brush-dot" style="color:#f4a261;background:#f4a261"></span>
+      <span>居住划区</span>
+      <span class="brush-cost">1.0</span>
+    </button>
+    <button class="brush-btn" data-brush="innov">
+      <span class="brush-dot" style="color:#57c8f5;background:#57c8f5"></span>
+      <span>科创产业区</span>
+      <span class="brush-cost">2.2</span>
+    </button>
+    <button class="brush-btn" data-brush="eco">
+      <span class="brush-dot" style="color:#48d597;background:#48d597"></span>
+      <span>雨林保育区</span>
+      <span class="brush-cost">1.4</span>
+    </button>
+    <button class="brush-btn" data-brush="anchor">
+      <span class="brush-dot" style="color:#b694ff;background:#b694ff"></span>
+      <span>公共锚点</span>
+      <span class="brush-cost">26</span>
+    </button>
+    <button class="brush-btn" data-brush="heritage">
+      <span class="brush-dot" style="color:#f07b67;background:#f07b67"></span>
+      <span>文脉保护</span>
+      <span class="brush-cost">3.0</span>
+    </button>
+    <button class="brush-btn" data-brush="clear">
+      <span class="brush-dot" style="color:#9ec0cf;background:#9ec0cf"></span>
+      <span>撤销划区</span>
+      <span class="brush-cost">0.4</span>
+    </button>
+    <div class="rail-sep"></div>
+    <button class="brush-btn" data-brush="orbit">
+      <span class="brush-dot" style="color:#ffffff;background:#ffffff"></span>
+      <span>自由漫游</span>
+      <span class="brush-cost">3D</span>
+    </button>
+    <div class="rail-hint" id="brush-desc">
+      左键在3D地形直接涂画轨道，右键拖动旋转视角。建筑将沿可达性与地租自行生长。
+    </div>
+  </aside>
+
+  <!-- Top-right camera bookmarks & live spatial event pulse -->
+  <section id="top-right" class="hud-chrome">
+    <div class="cam-pills">
+      <button class="pill-btn active" data-cam="island">全岛</button>
+      <button class="pill-btn" data-cam="haikou">海口湾</button>
+      <button class="pill-btn" data-cam="wuzhishan">五指山</button>
+      <button class="pill-btn" data-cam="sanya">三亚湾</button>
+    </div>
+    <div class="preset-mini">
+      <button class="mini-chip" data-seed="ring" title="一键铺设环岛高铁骨架观察多中心演化">演示：环岛轨网</button>
+      <button class="mini-chip" data-seed="eco" title="一键划定中部大雨林保育环观察生态恢复">演示：雨林保育</button>
+      <button class="mini-chip" data-seed="reset">重置 2026</button>
+    </div>
+    <div id="live-feed">
+      <div class="feed-k">空间演化脉动 · 无手动建楼</div>
+      <div id="feed-text">加载海南2026真实山河地形…</div>
+    </div>
+  </section>
+
+  <!-- Bottom spatial lens & time control dock -->
+  <footer id="bottom-dock" class="hud-chrome">
+    <div class="dock-group" id="lens-group">
+      <button class="dock-btn active" data-lens="natural">真实3D山河</button>
+      <button class="dock-btn" data-lens="rent">地租热力</button>
+      <button class="dock-btn" data-lens="access">轨道可达</button>
+      <button class="dock-btn" data-lens="eco">雨林冠层</button>
+    </div>
+    <div class="dock-sep"></div>
+    <div class="dock-group" id="speed-group">
+      <button class="dock-btn speed" data-speed="0">暂停</button>
+      <button class="dock-btn speed active" data-speed="1">1×</button>
+      <button class="dock-btn speed" data-speed="3">3×</button>
+      <button class="dock-btn speed" data-speed="6">6×</button>
+    </div>
+    <div class="dock-sep"></div>
+    <button class="dock-btn" id="btn-zen">纯世界观察</button>
+  </footer>
+
+  <button id="zen-exit">退出纯世界观察 (Esc)</button>
+
+  <div id="tile-tip">
+    <div class="tip-head">
+      <span class="tip-region" id="tip-region">—</span>
+      <span class="tip-elev" id="tip-elev">海拔 0m</span>
+    </div>
+    <div class="tip-grid">
+      <div class="tip-kv"><span>划区</span><b id="tip-zone">—</b></div>
+      <div class="tip-kv"><span>世代</span><b id="tip-era">—</b></div>
+      <div class="tip-kv"><span>可达性</span><b id="tip-access">0%</b></div>
+      <div class="tip-kv"><span>竞租地价</span><b id="tip-rent">0%</b></div>
+      <div class="tip-kv"><span>建筑密度</span><b id="tip-urban">0%</b></div>
+      <div class="tip-kv"><span>雨林冠层</span><b id="tip-forest">0%</b></div>
+    </div>
+    <div class="tip-diag" id="tip-diag">—</div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

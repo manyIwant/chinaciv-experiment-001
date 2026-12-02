@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>原型 C · 可能性文明 — CHINACIV EXPERIMENT 001</title>
+  <style>
+    :root {
+      --bg: #080b13;
+      --panel: rgba(13, 18, 30, 0.88);
+      --panel-soft: rgba(18, 25, 41, 0.72);
+      --border: rgba(186, 206, 238, 0.16);
+      --ink: #eef3fb;
+      --muted: #8fa3bf;
+      --gold: #f5b95b;
+      --cyan: #57c8f5;
+      --violet: #b694ff;
+      --emerald: #48d597;
+      --coral: #f07b67;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    }
+    #tree-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      cursor: grab;
+    }
+    #tree-canvas.dragging { cursor: grabbing; }
+
+    /* Top floating bar */
+    #top-bar {
+      position: fixed; top: 14px; left: 14px; right: 388px; z-index: 12;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      pointer-events: none;
+    }
+    .bar-pill {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 13px; border-radius: 14px;
+      background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .nav-back {
+      color: var(--muted); text-decoration: none; font-size: 12px;
+      padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .nav-back:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .brand-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 10px; color: var(--violet); letter-spacing: 0.05em; }
+    .quick-btn {
+      padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04); color: #dce7f7; font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .quick-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(245,185,91,0.1); }
+    .quick-btn.primary { border-color: rgba(182,148,255,0.5); color: #e8dcff; background: rgba(182,148,255,0.14); }
+
+    /* Bottom-left multiverse legend + camera controls */
+    #bottom-left {
+      position: fixed; bottom: 14px; left: 14px; z-index: 12;
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 13px;
+      background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); font-size: 11px; color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px;
+    }
+
+    /* Right floating Counterfactual Drawer */
+    #drawer {
+      position: fixed; top: 14px; right: 14px; bottom: 14px; width: 360px; z-index: 15;
+      display: flex; flex-direction: column;
+      border-radius: 16px; background: var(--panel); backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+    .drawer-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+    .dtab {
+      padding: 11px 10px; border: none; background: transparent;
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+      border-bottom: 2px solid transparent; transition: all 0.15s;
+    }
+    .dtab.active { color: #fff; border-bottom-color: var(--gold); background: rgba(245,185,91,0.06); }
+    .drawer-body {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .drawer-body::-webkit-scrollbar { width: 5px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
+
+    .node-banner {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .node-banner-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .node-year { font-size: 18px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .node-label { font-size: 13px; font-weight: 700; color: #fff; }
+    .node-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .compare-pin {
+      padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(245,185,91,0.4);
+      background: rgba(245,185,91,0.12); color: var(--gold); font-size: 10.5px; font-weight: 600;
+      cursor: pointer;
+    }
+    .compare-pin:hover { background: rgba(245,185,91,0.24); }
+
+    .sec-title {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Policy sliders */
+    .lever-row { margin-bottom: 9px; }
+    .lever-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+    .lever-name { font-weight: 600; color: #e7effa; }
+    .lever-val { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .lever-val.changed { color: var(--gold); }
+    .lever-poles { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+    input[type="range"] {
+      width: 100%; height: 5px; accent-color: var(--gold); cursor: pointer;
+    }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .btn-fork {
+      padding: 9px 10px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #f5b95b, #e88e47);
+      color: #11151f; font-size: 12px; font-weight: 800; cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .btn-fork:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-mc {
+      padding: 9px 10px; border-radius: 10px;
+      border: 1px solid rgba(182,148,255,0.5);
+      background: rgba(182,148,255,0.16); color: #efe7ff;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-mc:hover { background: rgba(182,148,255,0.28); }
+
+    /* Value lens bars (4 competing lenses, no single score!) */
+    .val-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; }
+    .val-label { width: 92px; color: #d3e1f2; flex-shrink: 0; }
+    .val-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .val-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+    .val-num { width: 32px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Cohorts table */
+    .cohort-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .cohort-card {
+      padding: 7px 9px; border-radius: 9px;
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08);
+      font-size: 10.5px;
+    }
+    .cohort-card .cn { font-weight: 700; color: #fff; display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .cohort-card .cs { color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* Emergent tech tags */
+    .tech-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tech-tag {
+      padding: 4px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+      border: 1px solid rgba(72,213,151,0.45); background: rgba(72,213,151,0.12); color: #9af0c8;
+    }
+    .tech-tag.warning {
+      border-color: rgba(240,123,103,0.55); background: rgba(240,123,103,0.16); color: #ffb3a5;
+    }
+    .tech-tag.mixed {
+      border-color: rgba(245,185,91,0.5); background: rgba(245,185,91,0.14); color: #ffe0a3;
+    }
+
+    /* Causal log & Compare panel */
+    .causal-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .causal-list li {
+      padding: 7px 9px; border-radius: 8px;
+      background: rgba(255,255,255,0.03); border-left: 2px solid var(--cyan);
+      font-size: 11px; line-height: 1.48; color: #d1dfef;
+    }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .cmp-table th, .cmp-table td { padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: right; font-variant-numeric: tabular-nums; }
+    .cmp-table th:first-child, .cmp-table td:first-child { text-align: left; color: var(--muted); }
+    .pos-delta { color: var(--emerald); font-weight: 700; }
+    .neg-delta { color: var(--coral); font-weight: 700; }
+
+    .disclaimer {
+      font-size: 10px; color: #7e93b0; line-height: 1.45;
+      padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.025);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="tree-canvas"></canvas>
+
+  <header id="top-bar">
+    <div class="bar-pill">
+      <a class="nav-back" href="../index.html">← 实验大厅</a>
+      <div>
+        <div class="brand-title">原型 C · 可能性文明</div>
+        <div class="brand-sub">反事实分叉树 · 社会阶层 · 无固定科技树涌现</div>
+      </div>
+    </div>
+    <div class="bar-pill">
+      <button class="quick-btn primary" id="btn-exp-retrain">实验1：仅改转岗 (25% vs 75%)</button>
+      <button class="quick-btn primary" id="btn-exp-spatial">实验2：仅改空间 (单核 vs 多中心)</button>
+      <button class="quick-btn" id="btn-fit">居中全树</button>
+      <button class="quick-btn" id="btn-reset">重置 2026</button>
+    </div>
+  </header>
+
+  <div id="bottom-left">
+    <span><i class="legend-dot" style="background:#f5b95b"></i>点击节点干预分叉</span>
+    <span><i class="legend-dot" style="background:#57c8f5"></i>Shift+点击任意两节点建立因果对比桥</span>
+    <span><i class="legend-dot" style="background:#b694ff"></i>虚线扇面 = 5种子蒙特卡洛不确定性</span>
+  </div>
+
+  <aside id="drawer">
+    <div class="drawer-tabs">
+      <button class="dtab active" data-tab="inspect">节点干预与解剖</button>
+      <button class="dtab" data-tab="compare" id="tab-compare">反事实因果桥</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

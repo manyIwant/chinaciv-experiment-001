@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>设计评估与诚实自批报告 — CHINACIV EXPERIMENT 001</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1625;
+      --surface2: #141e31;
+      --border: rgba(182, 208, 238, 0.16);
+      --ink: #ecf3fc;
+      --muted: #93a9c4;
+      --gold: #f5b95b;
+      --cyan: #57c8f5;
+      --emerald: #48d597;
+      --coral: #f07b67;
+      --violet: #b694ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      line-height: 1.72;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 24px 72px; }
+    nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    a.btn {
+      padding: 7px 13px; border-radius: 999px; text-decoration: none;
+      font-size: 12px; font-weight: 600; color: #dbe9f8;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    }
+    a.btn:hover { border-color: var(--gold); color: var(--gold); }
+    .eyebrow { font-size: 11px; letter-spacing: 0.16em; color: var(--gold); font-weight: 700; }
+    h1 { font-size: clamp(24px, 3vw, 34px); margin: 8px 0 10px; line-height: 1.25; }
+    .lead { color: var(--muted); font-size: 14.5px; max-width: 820px; }
+
+    h2 {
+      font-size: 20px; margin: 38px 0 14px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border); color: #fff;
+    }
+    h3 { font-size: 15.5px; margin: 20px 0 8px; color: var(--gold); }
+    p { margin-bottom: 12px; color: #d5e2f2; font-size: 14px; }
+
+    .callout {
+      padding: 14px 18px; border-radius: 14px; margin: 16px 0;
+      background: rgba(245, 185, 91, 0.08); border: 1px solid rgba(245, 185, 91, 0.28);
+      font-size: 13.5px; color: #f6e7c8;
+    }
+    table {
+      width: 100%; border-collapse: collapse; margin: 14px 0 22px;
+      background: var(--surface); border-radius: 12px; overflow: hidden;
+      font-size: 13px;
+    }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+    th { background: var(--surface2); color: #b9cde6; font-weight: 700; }
+    td b { color: #fff; }
+    .good { color: var(--emerald); font-weight: 700; }
+    .warn { color: var(--coral); font-weight: 700; }
+
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 14px 0 22px; }
+    figure {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    }
+    figure img, figure video { display: block; width: 100%; height: auto; background: #05080f; }
+    figcaption { padding: 9px 12px; font-size: 12px; color: var(--muted); }
+
+    .critique-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 14px 0; }
+    .crit-card {
+      padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .crit-card h3 { margin-top: 0; }
+    .crit-card ul { padding-left: 18px; color: #cfddec; font-size: 13px; }
+    .crit-card li { margin-bottom: 8px; }
+
+    .qa-list { display: flex; flex-direction: column; gap: 10px; }
+    .qa {
+      padding: 13px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .qa .q { font-weight: 700; color: #fff; font-size: 14px; margin-bottom: 4px; }
+    .qa .a { font-size: 13.5px; color: #cbd9ea; }
+
+    .arch-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 16px 0;
+    }
+    .arch-layer {
+      padding: 16px; border-radius: 14px; background: linear-gradient(180deg, #131e33, #0d1525);
+      border: 1px solid var(--border);
+    }
+    .arch-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="btn" href="./index.html">← 返回三原型实验大厅</a>
+      <div class="nav-links">
+        <a class="btn" href="./prototype-a/index.html">试玩原型 A · 网络文明</a>
+        <a class="btn" href="./prototype-b/index.html">试玩原型 B · 3D 活世界</a>
+        <a class="btn" href="./prototype-c/index.html">试玩原型 C · 可能性时间树</a>
+      </div>
+    </nav>
+
+    <div class="eyebrow">CHINACIV · EXPERIMENT 001 · HONEST FIRST-PRINCIPLES EVALUATION</div>
+    <h1>从第一性原理重新设计文明游戏：实证评估与诚实自批</h1>
+    <p class="lead">
+      本实验不是 V8，也未覆盖 CHINACIV V7。我们彻底抛弃了“顶栏 + 底部建造卡 + 固定科技树 + 结束回合”框架，仅共享 2026 海南真实地理数据，构建并验证了三款核心机制、操作语法和渲染世界截然不同的独立原型。
+    </p>
+
+    <div class="callout">
+      <b>科学诚实边界声明：</b>三款原型中 2026 年初始值均提取自海南真实地理与统计数据（WorldPop 2020、WRI GPPD、CLCD、SRTM/HydroSHEDS）；2026 年之后的全部流网络演变、3D 都市生长、涌现范式与蒙特卡洛概率扇面均为<b>虚构策略仿真模型</b>，绝非对现实未来的科学预测。
+    </div>
+
+    <h2>一、反事实机制验证证据（证明不是“换皮与面板装饰”）</h2>
+    <p>所有核心机制均经自动化反事实套件 <code>tests/verify_counterfactuals.mjs</code> 量化验证（3/3 PASS），并经过真实 Chromium + SwiftShader WebGL 浏览器实玩录屏。</p>
+
+    <h3>原型 A · 网络文明（同一 2026 基线，运行 36 个月）</h3>
+    <table>
+      <thead>
+        <tr><th>实验组</th><th>海口供电满足率</th><th>全岛 GDP</th><th>全岛知识扩散</th><th>跨五指山真实地形造价惩罚</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>A0 孤立城市（0 条跨城走廊）</b></td><td class="warn">4.6%</td><td>489.9</td><td>25.7</td><td>海口–文昌（平原）：27.0</td></tr>
+        <tr><td><b>A1 西电东送 + 货运 + 快轨（8 条）</b></td><td class="good">100.0%</td><td class="good">748.1 (+52.7%)</td><td class="good">36.5 (+10.8)</td><td>琼中–五指山（山地）：<b>43.0 (+59.3%)</b></td></tr>
+      </tbody>
+    </table>
+
+    <h3>原型 B · 活世界文明（同一 2026 地形与预算，32 季度 / 8 年，零手动建楼）</h3>
+    <table>
+      <thead>
+        <tr><th>空间策略（仅涂画轨道/划区/保育）</th><th>海口圈人口占比</th><th>五区多中心度</th><th>Dijkstra 可达性</th><th>全岛雨林冠层</th><th>城市化网格（起 476）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>B1 海口单核强化划区</b></td><td>36.4%</td><td>82.7</td><td>14.5%</td><td>68.5%</td><td>413</td></tr>
+        <tr><td><b>B2 环岛高速轨网 + 儋州/东方锚点</b></td><td class="good">24.0% (-12.4pp)</td><td class="good">91.1</td><td class="good">28.8% (2×)</td><td>65.7%</td><td class="good">497（自发沿轨萌芽）</td></tr>
+        <tr><td><b>B3 中部大片雨林保育区</b></td><td>30.7%</td><td>86.6</td><td>15.6%</td><td class="good">72.7% (+7.0pp)</td><td>全岛热岛压降至 3.5%</td></tr>
+      </tbody>
+    </table>
+
+    <h3>原型 C · 可能性文明（同一 2026 节点、完全相同随机种子，推进 15 年至 2041）</h3>
+    <table>
+      <thead>
+        <tr><th>同种子单变量反事实干预</th><th>失业率</th><th>基尼系数</th><th>撕裂危机风险</th><th>琼北占比 / 空间均衡分</th><th>自发涌现范式（无固定科技树）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>C1a 仅改转岗 = 25%（高自动化 82%）</b></td><td class="warn">12.2%</td><td class="warn">0.434</td><td class="warn">60.2（高危）</td><td>42.5% / 57</td><td class="warn">算法寡头与技能断层（负面涌现）</td></tr>
+        <tr><td><b>C1b 仅改转岗 = 75%（高自动化 82%）</b></td><td class="good">3.7%</td><td class="good">0.310</td><td class="good">4.0（稳定）</td><td>42.5% / 57</td><td class="good">人机共生协作网络（正面涌现）</td></tr>
+        <tr><td><b>C2a 仅改空间 = 单核集聚 18%</b></td><td>5.2%</td><td>0.36</td><td>低</td><td class="warn">46.2% / 44.1</td><td>台风自愈韧性微网</td></tr>
+        <tr><td><b>C2b 仅改空间 = 多中心均衡 82%</b></td><td>4.8%</td><td>0.34</td><td>低</td><td class="good">35.9% / 75.1 (+31)</td><td class="good">热带立体森城体系 + 台风自愈韧性微网</td></tr>
+      </tbody>
+    </table>
+
+    <h2>二、真实浏览器实玩截图与连续录屏</h2>
+    <div class="media-grid">
+      <figure>
+        <img src="./docs/images/proto_a_network.jpg" alt="原型 A 网络文明实景" />
+        <figcaption><b>原型 A · 网络文明</b>：从东方/昌江/澄迈拉出西电东送高压走廊拯救海口 0 MW 缺电，粒子流速与拥堵状态实时可见。</figcaption>
+      </figure>
+      <figure>
+        <img src="./docs/images/proto_b_ring3d.jpg" alt="原型 B 3D 活世界全岛" />
+        <figcaption><b>原型 B · 活世界文明（Three.js 3D）</b>：零手动建楼；环岛轨网铺开后，建筑沿海岸可达性梯度自主生长，五指山保持茂密热带雨林。</figcaption>
+      </figure>
+      <figure>
+        <img src="./docs/images/proto_b_haikou3d.jpg" alt="原型 B 海口 3D 天际线近景" />
+        <figcaption><b>原型 B · 3D 海口湾近景</b>：高地租区老旧城区自动完成生态垂直更新，天际线与海岸线立体关系清晰可读。</figcaption>
+      </figure>
+      <figure>
+        <img src="./docs/images/proto_c_tree.jpg" alt="原型 C 可能性时间树与因果对比桥" />
+        <figcaption><b>原型 C · 可能性文明</b>：多元演化树即世界，展示同种子单变量对比桥、5 种子蒙特卡洛扇面与四维价值权衡。</figcaption>
+      </figure>
+    </div>
+
+    <div class="media-grid">
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="./docs/images/proto_a_network.jpg">
+          <source src="./docs/images/play_a.webm" type="video/webm" />
+        </video>
+        <figcaption>连续实玩录屏：原型 A 网络连接与实时流动力学</figcaption>
+      </figure>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="./docs/images/proto_b_ring3d.jpg">
+          <source src="./docs/images/play_b.webm" type="video/webm" />
+        </video>
+        <figcaption>连续实玩录屏：原型 B Three.js 3D 活世界自发都市演化</figcaption>
+      </figure>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="./docs/images/proto_c_tree.jpg">
+          <source src="./docs/images/play_c.webm" type="video/webm" />
+        </video>
+        <figcaption>连续实玩录屏：原型 C 反事实分叉与 5 种子蒙特卡洛扇面</figcaption>
+      </figure>
+    </div>
+
+    <h2>三、残酷而诚实的自我批评</h2>
+    <div class="critique-grid">
+      <div class="crit-card">
+        <h3 style="color:var(--cyan)">原型 A · 网络文明自批</h3>
+        <ul>
+          <li><b>最无聊的部分：</b>西电东送拉通、海口满足率到 100% 后，中后期缺少突发台风断网或外部航运需求冲击，容易变成机械扩容 Tier 2 → Tier 3。</li>
+          <li><b>仍流于装饰的部分：</b>南渡江/昌化江/万泉河只画在底图上，未参与真实内河航运成本约束；城市角色切换的视觉外观变化偏弱。</li>
+          <li><b>残留的 V7 思维：</b>左下角文字警报条和底部 KPI 条仍有轻度仪表盘气息，理想状态下连警报都应完全地图内视觉化。</li>
+        </ul>
+      </div>
+      <div class="crit-card">
+        <h3 style="color:var(--emerald)">原型 B · 活世界文明自批</h3>
+        <ul>
+          <li><b>最无聊的部分：</b>铺完轨网与划区后，等待建筑演化的中盘缺少强社会经济冲突（如高地租抗议、财政破产、空城周期），容易滑向好看的“电子盆景”。</li>
+          <li><b>仍流于装饰的部分：</b>3D 建筑目前由程序化方塔与色阶区分世代，尚未生成骑楼柱廊、港吊或航天发射架等地域建筑构件；锚点形态单一。</li>
+          <li><b>残留的 V7 思维：</b>顶部仍有 6 项汇总数字胶囊；右上角快捷演示按钮虽便于评测，却略微削弱了从零手绘山河的探索仪式感。</li>
+        </ul>
+      </div>
+      <div class="crit-card">
+        <h3 style="color:var(--gold)">原型 C · 可能性文明自批</h3>
+        <ul>
+          <li><b>最无聊的部分：</b>若不主动做对比实验，单向点推演容易退化成“调滑块看数据表”，情感与空间临场感远不如原型 B。</li>
+          <li><b>仍流于装饰的部分：</b>节点内的微型海南轮廓颗粒度有限，无法让玩家走入那个平行世界里的具体街区。</li>
+          <li><b>残留的 V7 思维：</b>右侧抽屉的滑块与对比表依然带有较强的“政策分析仪”理性感，缺少具象的市民命运叙事切面。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>四、11 项核心评估问题直答</h2>
+    <div class="qa-list">
+      <div class="qa"><div class="q">1. 三个原型是否真的像三款不同的游戏？</div><div class="a">是的。A 是实时拓扑网络流调度游戏，B 是 Three.js 3D 无建楼空间引导沙盘，C 是反事实多元时间树实验器；三者的时间尺度、渲染架构与玩家手势完全不同。</div></div>
+      <div class="qa"><div class="q">2. 哪一个原型最让人想继续玩下去？</div><div class="a">前 5 分钟抓人度最高的是 <b>原型 A</b>（海口 0 MW 缺电谜题立刻触发拖拽拉线与光点流动的正反馈）；中长期最让人沉浸舍不得关掉的是 <b>原型 B</b>（看着 3D 山河因自己的轨网与保育区自己长出天际线与雨林）。</div></div>
+      <div class="qa"><div class="q">3. 哪一个原型最体现“以真实世界为初始存档”的独特魅力？</div><div class="a"><b>原型 A 与原型 B 并列最强</b>：A 直接把真实 WRI GPPD 电厂错配变成开局危机，B 直接在真实 72×60 海南地形与 18 市县人口分布上生长 3D 都市。</div></div>
+      <div class="qa"><div class="q">4. 哪一个原型最体现“文明是活着的”？</div><div class="a"><b>原型 B（压倒性胜出）</b>。你从不放一栋楼，城市却按 Dijkstra 可达性与竞租自己萌芽、长高、老龄更新，并在文脉保护外围溢出。</div></div>
+      <div class="qa"><div class="q">5. 哪一个原型最体现“未来尚未被书写”？</div><div class="a"><b>原型 C（压倒性胜出）</b>。同种子单变量分叉、5 种子蒙特卡洛概率扇面、无固定科技树的条件涌现（含负面涌现“算法寡头”），以及 4 种不可通约的价值权衡。</div></div>
+      <div class="qa"><div class="q">6. 哪个原型在视觉与空间表达上最有突破？</div><div class="a"><b>原型 B</b>。零构建纯前端 Three.js 3D 地形 + InstancedMesh 动态城市与雨林，与 V7 的 2D 图标地图形成明确代差。</div></div>
+      <div class="qa"><div class="q">7. 哪个原型在机制真实性上最经得起反事实检验？</div><div class="a">三者全部通过定量反事实测试；其中 <b>B 的空间因果（Dijkstra + 竞租）</b> 与 <b>C 的同种子单变量社会因果</b> 最难靠装饰造假。</div></div>
+      <div class="qa"><div class="q">8. 各自最无聊、最装饰化或最易退回旧套路的地方是什么？</div><div class="a">见上文《残酷而诚实的自我批评》：A 缺中后期外部扰动、B 缺社会经济冲突（易变盆景）、C 缺空间临场与感性冲击。</div></div>
+      <div class="qa"><div class="q">9. 为什么不合并成一个巨型版本，而保持三个独立原型？</div><div class="a">强行缝合三个未验证的范式会立刻重演 V7“复杂度长在界面上”的失败；拆成三个纯净实验才能暴露各自的快乐核心与致命短板。</div></div>
+      <div class="qa"><div class="q">10. 哪些真实数据直接改变了玩法决策，而非充当背景板？</div><div class="a">WRI GPPD 电厂装机（海口 0 MW vs 东方 1816 MW）直接决定原型 A 开局电网拓扑；SRTM 五指山高程直接抬高跨山成本（+59%）并阻挡原型 B 都市蔓延；WorldPop 与 CLCD 林地决定三款原型的初始集聚与生态基线。</div></div>
+      <div class="qa"><div class="q">11. CHINACIV 下一代正式游戏应该走向什么架构？</div><div class="a">放弃 V8 面板补丁，采用下方“以 B 为躯体、以 A 为血脉、以 C 为灵魂”的三层融合架构。</div></div>
+    </div>
+
+    <h2>五、CHINACIV 下一代正式游戏架构建议</h2>
+    <div class="arch-box">
+      <div class="arch-layer">
+        <div class="arch-tag" style="color:var(--emerald)">躯体 · 原型 B（3D 活世界）</div>
+        <p>玩家只操作 3D 真实山河上的宏观空间干预（走廊、划区、保育、锚点、文脉），永远不点格子放单栋建筑；都市与雨林由竞租与可达性自主生长。</p>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-tag" style="color:var(--cyan)">血脉 · 原型 A（真实物理流）</div>
+        <p>3D 地形上画出的基础设施真实承载电力 MW、货运、通勤与知识扩散；电厂错配、跨山高造价与主干拥堵直接制约 3D 城区的兴衰。</p>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-tag" style="color:var(--gold)">灵魂 · 原型 C（可能性与意义）</div>
+        <p>彻底废除固定科技树与单一胜利分。每十年自动生成可分叉时间节点，技术按社会结构条件涌现，四类阶层冲突治好“盆景病”，随时拉出平行世界对照命运。</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
